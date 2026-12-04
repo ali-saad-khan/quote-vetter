@@ -1,0 +1,106 @@
+{
+  "_note": "Curated, short, not exhaustive. Verify before relying; entries cite where to check, they are not legal or scholarly proof.",
+  "items": [
+    {
+      "fragment": "be the change you wish to see in the world",
+      "attributed_to": "Mahatma Gandhi",
+      "status": "misattributed",
+      "confidence": "high",
+      "note": "No record of Gandhi saying this; the closest real passage is a longer, different sentence from 1913.",
+      "hint": "Wikiquote: Mahatma Gandhi > Misattributed"
+    },
+    {
+      "fragment": "insanity is doing the same thing over and over again and expecting different results",
+      "attributed_to": "Albert Einstein",
+      "status": "misattributed",
+      "confidence": "high",
+      "note": "No evidence Einstein said it; the wording appears in 1980s recovery literature.",
+      "hint": "Wikiquote: Albert Einstein > Misattributed"
+    },
+    {
+      "fragment": "well behaved women seldom make history",
+      "attributed_to": "Marilyn Monroe",
+      "status": "misattributed",
+      "confidence": "high",
+      "true_source": "Laurel Thatcher Ulrich, 1976 scholarly article",
+      "note": "Often credited to Monroe; Ulrich wrote it, and it was not a call to misbehave.",
+      "hint": "Wikiquote: Laurel Thatcher Ulrich"
+    },
+    {
+      "fragment": "i disapprove of what you say but i will defend to the death your right to say it",
+      "attributed_to": "Voltaire",
+      "status": "misattributed",
+      "confidence": "high",
+      "true_source": "Evelyn Beatrice Hall, The Friends of Voltaire (1906), summarising his attitude",
+      "note": "Hall's paraphrase, not a Voltaire quotation.",
+      "hint": "Wikiquote: Voltaire > Misattributed"
+    },
+    {
+      "fragment": "let them eat cake",
+      "attributed_to": "Marie Antoinette",
+      "status": "misattributed",
+      "confidence": "high",
+      "note": "No evidence she said it; a similar story predates her arrival in France.",
+      "hint": "Wikiquote: Marie Antoinette > Misattributed"
+    },
+    {
+      "fragment": "elementary my dear watson",
+      "attributed_to": "Sherlock Holmes / Arthur Conan Doyle",
+      "status": "never-said",
+      "confidence": "high",
+      "note": "The exact phrase does not appear in Conan Doyle's stories (it appears in later adaptations).",
+      "hint": "Wikiquote: Arthur Conan Doyle"
+    },
+    {
+      "fragment": "the only thing necessary for the triumph of evil is for good men to do nothing",
+      "attributed_to": "Edmund Burke",
+      "status": "unverified",
+      "confidence": "medium",
+      "note": "Not found in Burke's writings; close variants appear later. Treat as unverified.",
+      "hint": "Wikiquote: Edmund Burke > Misattributed"
+    },
+    {
+      "fragment": "we are what we repeatedly do excellence then is not an act but a habit",
+      "attributed_to": "Aristotle",
+      "status": "misattributed",
+      "confidence": "high",
+      "true_source": "Will Durant, The Story of Philosophy (1926), summarising Aristotle",
+      "note": "Durant's summary of Aristotle's ideas, not Aristotle's words.",
+      "hint": "Wikiquote: Aristotle > Misattributed"
+    },
+    {
+      "fragment": "what lies behind us and what lies before us are tiny matters compared to what lies within us",
+      "attributed_to": "Ralph Waldo Emerson",
+      "status": "misattributed",
+      "confidence": "medium",
+      "true_source": "Henry Stanley Haskins, Meditations in Wall Street (1940)",
+      "note": "Widely credited to Emerson; researchers trace it to Haskins.",
+      "hint": "Wikiquote: Ralph Waldo Emerson > Misattributed"
+    },
+    {
+      "fragment": "go confidently in the direction of your dreams live the life you have imagined",
+      "attributed_to": "Henry David Thoreau",
+      "status": "altered",
+      "confidence": "high",
+      "true_source": "Walden (1854): 'If one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined...'",
+      "note": "A reworded version of the Walden sentence, not what Thoreau wrote.",
+      "hint": "Wikiquote: Henry David Thoreau"
+    },
+    {
+      "fragment": "adopt the pace of nature her secret is patience",
+      "attributed_to": "Ralph Waldo Emerson",
+      "status": "unverified",
+      "confidence": "medium",
+      "note": "Often credited to Emerson; I could not confirm it in his published works. Treat as unverified.",
+      "hint": "Wikiquote: Ralph Waldo Emerson"
+    },
+    {
+      "fragment": "if you cant explain it simply you dont understand it well enough",
+      "attributed_to": "Albert Einstein",
+      "status": "unverified",
+      "confidence": "medium",
+      "note": "No reliable source; the idea is older and the wording varies. Treat as unverified.",
+      "hint": "Wikiquote: Albert Einstein > Misattributed"
+    }
+  ]
+}
