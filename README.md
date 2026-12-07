@@ -4,6 +4,8 @@
 
 Quote channels trip over two quiet problems: misattributed quotes ("Be the change you wish to see in the world" is not Gandhi's) and copyright on newer authors. This is the check I run by hand on every quote before it goes into a Short, as a CLI with no dependencies, an MCP server and a Claude Code skill. It reads [versereel](https://github.com/ali-saad-khan/versereel) specs directly.
 
+[![quote-vetter MCP server](https://glama.ai/mcp/servers/ali-saad-khan/quote-vetter/badges/score.svg)](https://glama.ai/mcp/servers/ali-saad-khan/quote-vetter)
+
 ```console
 $ pip install quote-vetter
 
@@ -59,6 +61,8 @@ Tools: `vet_quote` (optional network), `pd_status` (dates only), `check_known_mi
 
 ## As a Claude Code skill
 Copy `skill/quote-vetter/` to `~/.claude/skills/quote-vetter/`. It makes the assistant vet every quote before rendering or posting, record the verdict and use the credit line.
+
+Case study: [saadconsulting.tech/projects/quote-vetter-mcp-server](https://saadconsulting.tech/projects/quote-vetter-mcp-server).
 
 ## Known limits
 - The Wikiquote lookup follows Wikiquote's documented section layout (Quotes, Disputed, Misattributed) and is tested against fixtures written in that layout. It has not yet been verified against live pages in the development environment, so treat `--online` as beta and report any page it misreads.
