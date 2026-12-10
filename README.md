@@ -65,7 +65,7 @@ Copy `skill/quote-vetter/` to `~/.claude/skills/quote-vetter/`. It makes the ass
 Case study: [saadconsulting.tech/projects/quote-vetter-mcp-server](https://saadconsulting.tech/projects/quote-vetter-mcp-server).
 
 ## Known limits
-- The Wikisource check was verified live on 2026-12-10 against a Dickinson poem (exact text: safe; one changed word: review). The Wikiquote lookup follows Wikiquote's documented section layout and is tested on fixtures only: it could not be reached from the development machine, so treat that half of `--online` as beta and report any page it misreads.
+- Both online checks were verified live on 2026-12-10: Wikisource (exact Dickinson poem: safe; one changed word: review) and Wikiquote (a sourced Roosevelt quote found with its citation, Dickinson found, the Gandhi misattribution refused). Known rough edge: the `cite` text for a quote can include Wikiquote's surrounding commentary, not just the source line.
 - The US rule uses the publication date only; renewal and notice rules for works from 1931 to 1977 are not modelled.
 - Author matching on Wikidata picks the first person found; the output names who it found so you can confirm.
 
