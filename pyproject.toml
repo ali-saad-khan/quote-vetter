@@ -1,6 +1,6 @@
 [project]
 name = "quote-vetter"
-version = "0.1.0"
+version = "0.2.0"
 description = "Vet a quote or poem before you publish it: public-domain check, known misattributions, Wikiquote source check and a credit line. CLI, MCP server and Claude Code skill."
 readme = "README.md"
 license = { text = "MIT" }

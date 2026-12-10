@@ -5,7 +5,7 @@ import pytest
 
 from quote_vetter import match_known, pd_status, vet_quote
 from quote_vetter.cli import items_from_file, main
-from quote_vetter.sources import parse_wikiquote, wikidata_author, wikiquote_check
+from quote_vetter.sources import parse_wikiquote, wikidata_author, wikiquote_check, wikisource_check
 from quote_vetter.textnorm import best_match, normalize
 
 # --- text ---------------------------------------------------------------------
@@ -122,8 +122,17 @@ def test_parse_wikiquote_sections_and_cites():
     assert "<ref>" not in h.text and "''" not in h.cite and "<br" not in h.text
 
 
-def fake_fetch(wikitext=WIKITEXT, died="+1886-05-15T00:00:00Z"):
+POEM_HTML = "<div>Poems: Second Series (1891) by Emily Dickinson<p>HOPE is the thing with feathers<br/>That perches in the soul,<br/>And sings the tune without the words,</p></div><script>x</script>"
+
+
+def fake_fetch(wikitext=WIKITEXT, died="+1886-05-15T00:00:00Z", poem_html=POEM_HTML, wikiquote_down=False, ws_title="Poems: Second Series (Dickinson)/Hope"):
     def f(url: str):
+        if "wikisource" in url and "list=search" in url:
+            return {"query": {"search": [{"title": ws_title}]}}
+        if "wikisource" in url and "action=parse" in url:
+            return {"parse": {"text": {"*": poem_html}}}
+        if wikiquote_down and "wikiquote" in url:
+            raise OSError("blocked")
         if "wikiquote" in url and "action=parse" in url:
             return {"parse": {"title": "Emily Dickinson", "wikitext": {"*": wikitext}}}
         if "wbsearchentities" in url:
@@ -222,3 +231,33 @@ def test_mcp_tools_registered_and_callable():
     assert call("pd_status", {"death_year": 1886}) is not None
     assert call("check_known_misattribution", {"quote": "Let them eat cake"}) is not None
     assert call("vet_quote", {"quote": "Let them eat cake", "author": "Marie Antoinette", "death_year": 1793}) is not None
+
+
+# --- Wikisource ------------------------------------------------------------------
+def test_wikisource_exact_poem_verifies_even_when_wikiquote_is_down():
+    v = vet_quote("Hope is the thing with feathers\nThat perches in the soul", "Emily Dickinson", death_year=1886, published_year=1891,
+                  online=True, as_of=2026, fetch=fake_fetch(wikiquote_down=True))
+    assert v.verdict == "safe"
+    assert "Wikisource" in v.credit and any("exact wording found in the Wikisource" in r for r in v.reasons)
+
+
+def test_wikisource_altered_wording_is_review_not_safe():
+    v = vet_quote("Hope is the thing with feathers\nThat sits in the soul", "Emily Dickinson", death_year=1886, published_year=1891,
+                  online=True, as_of=2026, fetch=fake_fetch(wikiquote_down=True))
+    assert v.verdict == "review"
+
+
+def test_wikisource_page_must_mention_the_author():
+    html = "<p>HOPE is the thing with feathers<br/>That perches in the soul,</p>"
+    r = wikisource_check("Hope is the thing with feathers\nThat perches in the soul", "Emily Dickinson", fake_fetch(poem_html=html, ws_title="Anonymous Verses"))
+    assert r.found and not r.author_match
+    v = vet_quote("Hope is the thing with feathers\nThat perches in the soul", "Emily Dickinson", death_year=1886, published_year=1891,
+                  online=True, as_of=2026, fetch=fake_fetch(poem_html=html, wikiquote_down=True, ws_title="Anonymous Verses"))
+    assert v.verdict == "review"
+
+
+def test_wikisource_failure_never_makes_it_safe():
+    def boom(url):
+        raise OSError("offline")
+    r = wikisource_check("Hope is the thing", "Emily Dickinson", boom)
+    assert not r.found and r.error

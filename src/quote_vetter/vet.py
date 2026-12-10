@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, field
 
 from . import pd as pdmod
 from .known import BAD, match_known
-from .sources import Fetcher, http_fetch, wikidata_author, wikiquote_check
+from .sources import Fetcher, http_fetch, wikidata_author, wikiquote_check, wikisource_check
 from .textnorm import normalize
 
 ORDER = {"safe": 0, "review": 1, "avoid": 2}
@@ -83,23 +83,46 @@ def vet_quote(quote: str, author: str = "", *, death_year: int | None = None, bo
     if online and author:
         r = wikiquote_check(quote, author, fetch)
         v.source_check = vars(r)
+        # Wikisource carries whole texts: a stronger verbatim check, and the way to verify a poem Wikiquote lacks.
+        ws = None
+        if not (r.found and r.category in ("misattributed", "disputed")):
+            ws = wikisource_check(quote, author, fetch)
+            v.source_check["wikisource"] = vars(ws)
+        ws_ok = bool(ws and ws.found and ws.author_match and ws.similarity >= 0.97)
+
+        def soft(msg: str) -> None:           # a Wikiquote gap does not matter once Wikisource verified the wording
+            if ws_ok:
+                v.reasons.append(f"[info] {msg}")
+            else:
+                v.raise_to("review", msg)
+
         if r.error and not r.found:
-            v.raise_to("review", f"Wikiquote check failed: {r.error}")
+            soft(f"Wikiquote check failed: {r.error}")
         elif not r.found:
-            v.raise_to("review", f"not found on Wikiquote's page for {r.page or author} (best similarity {r.similarity}); verbatim text unverified")
+            soft(f"not found on Wikiquote's page for {r.page or author} (best similarity {r.similarity}); verbatim text unverified")
         elif r.category == "misattributed":
             v.raise_to("avoid", f"Wikiquote lists it as misattributed to {r.page} (similarity {r.similarity})")
         elif r.category == "disputed":
             v.raise_to("review", f"Wikiquote lists it as disputed or attributed only (similarity {r.similarity})")
         elif r.category == "unsourced":
-            v.raise_to("review", f"on Wikiquote but without a source (similarity {r.similarity})")
+            soft(f"on Wikiquote but without a source (similarity {r.similarity})")
         elif not r.cite:
-            v.raise_to("review", f"listed on Wikiquote but without a citation line (similarity {r.similarity}); find the original source")
+            soft(f"listed on Wikiquote but without a citation line (similarity {r.similarity}); find the original source")
         else:
             verified = True
             v.reasons.append(f"[ok] found on Wikiquote under sourced quotes (similarity {r.similarity}); cite: {r.cite or 'none shown'}")
             if r.similarity < 0.97:
                 v.raise_to("review", f"wording differs slightly from Wikiquote (similarity {r.similarity}); compare word for word")
+        if ws is not None and v.verdict != "avoid":
+            if ws_ok:
+                verified = True
+                v.reasons.append(f"[ok] exact wording found in the Wikisource text of {ws.page} (similarity {ws.similarity}); {ws.url}")
+            elif ws.found and ws.author_match:
+                v.raise_to("review", f"close to the Wikisource text of {ws.page} but not exact (similarity {ws.similarity}); compare word for word: {ws.url}")
+            elif ws.found:
+                v.raise_to("review", f"wording found on Wikisource page {ws.page}, but the page does not mention {author!r}; check the author: {ws.url}")
+            elif ws.error:
+                v.reasons.append(f"[info] Wikisource check failed: {ws.error}")
     elif source.strip():
         v.reasons.append(f"[ok] verbatim source stated by you: {source.strip()}")
     if not verified:
@@ -114,5 +137,7 @@ def vet_quote(quote: str, author: str = "", *, death_year: int | None = None, bo
             bits.append(f"Source: {source.strip()}")
         elif v.source_check.get("found") and v.source_check.get("page"):
             bits.append(f"Source: Wikiquote ({v.source_check['page']})")
+        elif v.source_check.get("wikisource", {}).get("found") and verified:
+            bits.append(f"Source: Wikisource ({v.source_check['wikisource']['page']})")
         v.credit = ". ".join(bits)
     return v

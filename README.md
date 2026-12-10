@@ -26,11 +26,11 @@ SAFE    Hope is the thing with feathers  — Emily Dickinson
 |---|---|
 | **Public domain** | Date maths from the author's death year and the work's publication year: life + 70 (EU, UK and many others), life + 50 (older or other terms), and the US rule for works published 95+ years ago. `--profiles` picks which apply to you. |
 | **Known misattributions** | A short, curated, cited list that works offline: never said, misattributed, altered, unverified, with the likely true source. |
-| **Source check** (`--online`) | Looks the quote up on the author's Wikiquote page and sorts it into sourced, unsourced, disputed or misattributed, with fuzzy matching so punctuation and spacing do not matter. Wikidata supplies the death year if you did not give it. |
+| **Source check** (`--online`) | Looks the quote up on the author's Wikiquote page and sorts it into sourced, unsourced, disputed or misattributed, with fuzzy matching so punctuation and spacing do not matter. Wikidata supplies the death year if you did not give it. If Wikiquote does not settle it (common for poems), the full text on **Wikisource** is searched: an exact match on a page that also names the author counts as verified, a near match is `review`. |
 | **Credit line** | A ready attribution for the description, only produced when the verdict is not *avoid*. |
 
 ### The honesty rule
-`safe` means **public domain in the chosen profiles and the exact wording was checked against a source** (Wikiquote's sourced list, or a source you state with `--source`). Anything not verified is `review`. Known misattributions and still-protected works are `avoid`. If the network fails, the answer degrades to `review`, never to `safe`.
+`safe` means **public domain in the chosen profiles and the exact wording was checked against a source** (Wikiquote's sourced list, the full text on Wikisource, or a source you state with `--source`). Anything not verified is `review`. Known misattributions and still-protected works are `avoid`. If the network fails, the answer degrades to `review`, never to `safe`.
 
 **Not legal advice.** Copyright terms vary by country and by work, and posthumous publication can change the dates. Wikiquote is community edited. The offline list is short on purpose and is not exhaustive. A close match is reported with its similarity so you can compare word for word.
 
@@ -65,7 +65,7 @@ Copy `skill/quote-vetter/` to `~/.claude/skills/quote-vetter/`. It makes the ass
 Case study: [saadconsulting.tech/projects/quote-vetter-mcp-server](https://saadconsulting.tech/projects/quote-vetter-mcp-server).
 
 ## Known limits
-- The Wikiquote lookup follows Wikiquote's documented section layout (Quotes, Disputed, Misattributed) and is tested against fixtures written in that layout. It has not yet been verified against live pages in the development environment, so treat `--online` as beta and report any page it misreads.
+- The Wikisource check was verified live on 2026-12-10 against a Dickinson poem (exact text: safe; one changed word: review). The Wikiquote lookup follows Wikiquote's documented section layout and is tested on fixtures only: it could not be reached from the development machine, so treat that half of `--online` as beta and report any page it misreads.
 - The US rule uses the publication date only; renewal and notice rules for works from 1931 to 1977 are not modelled.
 - Author matching on Wikidata picks the first person found; the output names who it found so you can confirm.
 

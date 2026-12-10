@@ -1,6 +1,7 @@
 """Wikiquote and Wikidata lookups (opt-in network). The fetcher is injectable so tests use canned data."""
 from __future__ import annotations
 
+import html
 import json
 import re
 import urllib.parse
@@ -10,7 +11,7 @@ from typing import Callable
 
 from .textnorm import best_match, normalize
 
-UA = "quote-vetter/0.1 (+https://github.com/ali-saad-khan/quote-vetter)"
+UA = "quote-vetter/0.2 (+https://github.com/ali-saad-khan/quote-vetter)"
 Fetcher = Callable[[str], dict]
 
 CATEGORY = {"quotes": "sourced", "sourced": "sourced", "unsourced": "unsourced", "disputed": "disputed",
@@ -152,3 +153,58 @@ def wikidata_author(name: str, fetch: Fetcher = http_fetch) -> AuthorInfo:
         return AuthorInfo(error=f"no person found for {name!r} on Wikidata")
     except Exception as e:
         return AuthorInfo(error=f"{type(e).__name__}: {e}")
+
+
+@dataclass
+class WSResult:
+    found: bool
+    page: str = ""
+    url: str = ""
+    similarity: float = 0.0
+    author_match: bool = False
+    error: str = ""
+
+
+def _phrases(quote: str) -> list[str]:
+    """Search phrases: the first and the longest line (about 8 words each), so a poem excerpt still finds its page."""
+    lines = [normalize(x) for x in quote.splitlines() if normalize(x)] or [normalize(quote)]
+    picks = [lines[0], max(lines, key=len)]
+    out: list[str] = []
+    for ln in picks:
+        ph = " ".join(ln.split()[:8])
+        if ph and ph not in out:
+            out.append(ph)
+    return out
+
+
+def _html_text(h: str) -> str:
+    h = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", h, flags=re.S)
+    h = re.sub(r"<br\s*/?>|</p>|</div>|</li>", "\n", h)
+    return html.unescape(re.sub(r"<[^>]+>", "", h))
+
+
+def wikisource_check(quote: str, author: str, fetch: Fetcher = http_fetch, threshold: float = 0.88, pages: int = 3) -> WSResult:
+    """Look for the exact wording in the full text of a Wikisource page. Wikisource transcribes whole works, so a
+    match there is a stronger verbatim check than a Wikiquote excerpt. The page must also mention the author's surname."""
+    base = "https://en.wikisource.org/w/api.php?"
+    q = normalize(quote)
+    surname = normalize(author).split()[-1] if normalize(author) else ""
+    try:
+        titles: list[str] = []
+        for ph in _phrases(quote):
+            res = fetch(base + urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": f'"{ph}"', "srlimit": pages, "srnamespace": 0, "format": "json"}))
+            for h in res.get("query", {}).get("search", []):
+                if h["title"] not in titles:
+                    titles.append(h["title"])
+        best = WSResult(False)
+        for t in titles[: pages * 2]:
+            e = fetch(base + urllib.parse.urlencode({"action": "parse", "page": t, "prop": "text", "redirects": 1, "disableeditsection": 1, "format": "json"}))
+            text = _html_text(e.get("parse", {}).get("text", {}).get("*", ""))   # TextExtracts is empty for poem pages
+            sim = best_match(q, normalize(text))
+            has_author = bool(surname) and surname in normalize(t + " " + text)
+            better = (sim, has_author) > (best.similarity, best.author_match)
+            if better:
+                best = WSResult(sim >= threshold, t, "https://en.wikisource.org/wiki/" + urllib.parse.quote(t.replace(" ", "_")), round(sim, 2), has_author)
+        return best
+    except Exception as e:
+        return WSResult(False, error=f"{type(e).__name__}: {e}")
