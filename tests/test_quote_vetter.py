@@ -261,3 +261,11 @@ def test_wikisource_failure_never_makes_it_safe():
         raise OSError("offline")
     r = wikisource_check("Hope is the thing", "Emily Dickinson", boom)
     assert not r.found and r.error
+
+
+def test_credit_names_the_source_that_verified_not_one_that_only_listed_it():
+    # Wikiquote has the line but with no citation (so it did not verify it); Wikisource has the exact text.
+    v = vet_quote("Hope is the thing with feathers that perches in the soul", "Emily Dickinson", death_year=1886, published_year=1891,
+                  online=True, as_of=2026, fetch=fake_fetch(wikitext="== Quotes ==\n=== Poems (1890) ===\n* Hope is the thing with feathers that perches in the soul\n"))
+    assert v.verdict == "safe" and any("without a citation" in r for r in v.reasons)
+    assert "Source: Wikisource" in v.credit and "Wikiquote" not in v.credit

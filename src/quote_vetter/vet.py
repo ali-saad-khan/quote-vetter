@@ -42,6 +42,7 @@ def vet_quote(quote: str, author: str = "", *, death_year: int | None = None, bo
         v.raise_to("avoid", "empty quote")
         return v
     verified = bool(source.strip())
+    wq_ok = ws_ok = False   # which online source actually verified the wording (for the credit line)
 
     # 1. known misattributions (offline)
     for h in match_known(quote):
@@ -110,6 +111,7 @@ def vet_quote(quote: str, author: str = "", *, death_year: int | None = None, bo
             soft(f"listed on Wikiquote but without a citation line (similarity {r.similarity}); find the original source")
         else:
             verified = True
+            wq_ok = True
             v.reasons.append(f"[ok] found on Wikiquote under sourced quotes (similarity {r.similarity}); cite: {r.cite or 'none shown'}")
             if r.similarity < 0.97:
                 v.raise_to("review", f"wording differs slightly from Wikiquote (similarity {r.similarity}); compare word for word")
@@ -135,9 +137,9 @@ def vet_quote(quote: str, author: str = "", *, death_year: int | None = None, bo
         bits = [f"{author}{span}" + (", public domain" if pd_ok else "")]
         if source.strip():
             bits.append(f"Source: {source.strip()}")
-        elif v.source_check.get("found") and v.source_check.get("page"):
+        elif wq_ok:                                  # name only a source that actually verified the wording
             bits.append(f"Source: Wikiquote ({v.source_check['page']})")
-        elif v.source_check.get("wikisource", {}).get("found") and verified:
+        elif ws_ok:
             bits.append(f"Source: Wikisource ({v.source_check['wikisource']['page']})")
         v.credit = ". ".join(bits)
     return v
